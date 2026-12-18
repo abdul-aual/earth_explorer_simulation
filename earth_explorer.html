@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earth Explorer — Geography Classroom</title>
+<style>
+:root{--bg:#071426;--panel:#10243b;--text:#eaf4ff;--muted:#9db2c9;--cyan:#4de3df;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#173b5a 0%,#091a2d 48%,#050d19 100%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{padding:22px 5vw 10px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:clamp(22px,3vw,34px);margin:0;letter-spacing:.3px}header p{margin:5px 0 0;color:var(--muted);font-size:14px}
+.pill{border:1px solid #31516e;border-radius:30px;padding:8px 13px;color:#bde9ff;font-size:12px;background:#10243b}
+main{max-width:1400px;margin:auto;padding:12px 4vw 35px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:22px}
+.stage,.panel{background:linear-gradient(145deg,rgba(17,42,66,.9),rgba(7,22,39,.92));border:1px solid #234461;border-radius:22px;box-shadow:0 18px 60px #0005}
+.stage{min-height:590px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:18px}
+.stage:before{content:"";position:absolute;width:75%;aspect-ratio:1;border-radius:50%;background:#1a8cc022;filter:blur(50px)}
+#globe{width:min(100%,590px);height:auto;aspect-ratio:1;touch-action:none;cursor:grab;position:relative;z-index:1}
+#globe:active{cursor:grabbing}
+.hint{color:var(--muted);font-size:13px;margin:0 0 8px;z-index:1;text-align:center}
+.legend{display:flex;gap:13px;flex-wrap:wrap;justify-content:center;margin-top:8px;z-index:1;font-size:12px;color:#bfd0e1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.panel{padding:20px;display:flex;flex-direction:column;gap:17px}
+.panel h2{font-size:18px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:-12px}
+.group{border-top:1px solid #28435d;padding-top:14px}.group h3{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#83a9c8;margin:0 0 10px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:1px solid #315575;background:#142e48;color:#dceeff;border-radius:10px;padding:10px 9px;font-size:13px;cursor:pointer;transition:.18s;text-align:left}
+button:hover{border-color:#55d8dc;background:#1b405b}button.active{background:#145b68;border-color:#55e0df;color:white}
+button .swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap}.actionrow button{flex:1;text-align:center}
+.info{background:#0b1c30;border:1px solid #24445f;border-radius:13px;padding:13px}
+.info strong{display:block;color:#73e5e2;font-size:14px;margin-bottom:5px}.info p{margin:0;color:#c0d2e3;font-size:13px;line-height:1.55}
+#readout{font-size:12px;color:#a9c2d9;line-height:1.5}
+.sliderrow{display:flex;align-items:center;gap:10px;font-size:12px;color:#bfd0e1}input[type=range]{width:100%;accent-color:#4de3df}
+footer{text-align:center;color:#7892aa;font-size:11px;padding:0 15px 20px}
+@media(max-width:850px){main{grid-template-columns:1fr}.stage{min-height:unset}.panel{display:grid;grid-template-columns:1fr 1fr}.panel>h2,.panel>.sub,.panel>.info,.panel>#readout{grid-column:1/-1}}
+@media(max-width:520px){header{padding:18px 18px 8px}main{padding:10px 12px 25px}.stage{padding:8px;min-height:unset}.panel{display:flex;padding:16px}.controls{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>🌍 Earth Explorer</h1><p>Interactive globe for teaching the lines, zones and time of the Earth</p></div>
+ <span class="pill">CLASSROOM MODE · DRAG TO ROTATE</span>
+</header>
+<main>
+ <section class="stage">
+  <p class="hint">Drag the globe to rotate · Select a line to highlight it</p>
+  <canvas id="globe" width="900" height="900" aria-label="Interactive rotating Earth"></canvas>
+  <div class="legend">
+   <span><i class="dot" style="background:#ffcf68"></i>Important latitude</span>
+   <span><i class="dot" style="background:#ff7f9d"></i>Longitude</span>
+   <span><i class="dot" style="background:#55e5e0"></i>Equator</span>
+   <span><i class="dot" style="background:#9ab8d5"></i>Grid</span>
+  </div>
+ </section>
+ <aside class="panel">
+  <h2>Explore Earth's imaginary lines</h2>
+  <p class="sub">Tap a topic to highlight it on the globe.</p>
+  <div class="group">
+   <h3>Latitude · অক্ষাংশ</h3>
+   <div class="controls" id="latControls">
+    <button data-line="equator"><i class="swatch" style="background:#55e5e0"></i>Equator · 0°</button>
+    <button data-line="tropicCancer"><i class="swatch" style="background:#ffcf68"></i>Tropic of Cancer · 23.5°N</button>
+    <button data-line="tropicCapricorn"><i class="swatch" style="background:#ffcf68"></i>Tropic of Capricorn · 23.5°S</button>
+    <button data-line="arctic"><i class="swatch" style="background:#ffc0e0"></i>Arctic Circle · 66.5°N</button>
+    <button data-line="antarctic"><i class="swatch" style="background:#ffc0e0"></i>Antarctic Circle · 66.5°S</button>
+    <button data-line="northPole"><i class="swatch" style="background:#fff"></i>North Pole · 90°N</button>
+    <button data-line="southPole"><i class="swatch" style="background:#fff"></i>South Pole · 90°S</button>
+   </div>
+  </div>
+  <div class="group">
+   <h3>Longitude · দ্রাঘিমাংশ</h3>
+   <div class="controls">
+    <button data-line="prime"><i class="swatch" style="background:#ff7f9d"></i>Prime Meridian · 0°</button>
+    <button data-line="date"><i class="swatch" style="background:#c49bff"></i>International Date Line · 180°</button>
+   </div>
+  </div>
+  <div class="group">
+   <h3>Time zones · সময় অঞ্চল</h3>
+   <div class="controls">
+    <button data-line="zones"><i class="swatch" style="background:#73e5e2"></i>Show 24 time zones</button>
+    <button data-line="grid"><i class="swatch" style="background:#9ab8d5"></i>Latitude & longitude grid</button>
+   </div>
+  </div>
+  <div class="actionrow">
+   <button id="allBtn">Show all lines</button><button id="clearBtn">Clear highlights</button>
+  </div>
+  <div class="sliderrow"><span>Rotation speed</span><input id="speed" type="range" min="0" max="3" step=".1" value=".5"><span id="speedVal">0.5</span></div>
+  <div class="info"><strong id="infoTitle">Welcome, teacher!</strong><p id="infoText">Choose any imaginary line. The highlighted line will appear on the globe. You can drag the Earth in any direction to view it from another side.</p></div>
+  <div id="readout">Earth rotates from west to east. 360° longitude corresponds to 24 hours, so 15° corresponds to about 1 hour.</div>
+ </aside>
+</main>
+<footer>Educational illustration · Lines and time zones are simplified for classroom demonstration.</footer>
+<script>
+(() => {
+ const canvas=document.getElementById('globe'),ctx=canvas.getContext('2d');
+ const W=900,H=900,C=450,R=365;
+ let rotY=-.55,rotX=.12,drag=false,lastX=0,lastY=0,spin=.5,last=0;
+ const selected=new Set();
+ const descriptions={
+  equator:['Equator · বিষুবরেখা','০° অক্ষাংশ। পৃথিবীকে উত্তর ও দক্ষিণ গোলার্ধে ভাগ করে।'],
+  tropicCancer:['Tropic of Cancer · কর্কটক্রান্তি রেখা','প্রায় ২৩.৫° উত্তর অক্ষাংশ। সূর্য এখানে বছরে একবার লম্বভাবে কিরণ দেয় (জুন অয়নান্তে)।'],
+  tropicCapricorn:['Tropic of Capricorn · মকরক্রান্তি রেখা','প্রায় ২৩.৫° দক্ষিণ অক্ষাংশ। ডিসেম্বর অয়নান্তে সূর্য এখানে লম্বভাবে কিরণ দেয়।'],
+  arctic:['Arctic Circle · সুমেরুবৃত্ত','প্রায় ৬৬.৫° উত্তর অক্ষাংশ। এর উত্তরে বছরে অন্তত একদিন ২৪ ঘণ্টা দিন বা রাত হতে পারে।'],
+  antarctic:['Antarctic Circle · কুমেরুবৃত্ত','প্রায় ৬৬.৫° দক্ষিণ অক্ষাংশ। এর দক্ষিণেও বছরে অন্তত একদিন ২৪ ঘণ্টা দিন বা রাত হতে পারে।'],
+  northPole:['North Pole · উত্তর মেরু','৯০° উত্তর অক্ষাংশ। পৃথিবীর ঘূর্ণন অক্ষের উত্তর প্রান্ত।'],
+  southPole:['South Pole · দক্ষিণ মেরু','৯০° দক্ষিণ অক্ষাংশ। পৃথিবীর ঘূর্ণন অক্ষের দক্ষিণ প্রান্ত।'],
+  prime:['Prime Meridian · মূল মধ্যরেখা','০° দ্রাঘিমাংশ। যুক্তরাজ্যের গ্রিনিচের মধ্য দিয়ে গেছে; দ্রাঘিমা ও সময় গণনার মূল রেফারেন্স।'],
+  date:['International Date Line · আন্তর্জাতিক তারিখরেখা','প্রায় ১৮০° দ্রাঘিমা বরাবর। এটি অতিক্রম করলে ক্যালেন্ডারের তারিখ একদিন পরিবর্তিত হয়; রেখাটি সোজা নয়, কিছু স্থানে বাঁকানো।'],
+  zones:['Time zones · সময় অঞ্চল','পৃথিবীকে আদর্শভাবে ২৪টি সময় অঞ্চলে ভাগ করা হয়। প্রতি ১৫° দ্রাঘিমায় স্থানীয় সময়ের পার্থক্য প্রায় ১ ঘণ্টা। বাস্তবে দেশের সীমানা অনুযায়ী সময় অঞ্চল বদলায়।'],
+  grid:['Latitude & longitude grid · অক্ষাংশ ও দ্রাঘিমাংশ','অক্ষাংশের রেখাগুলো পূর্ব-পশ্চিমে বৃত্তাকারে চলে; দ্রাঘিমাংশের রেখাগুলো উত্তর ও দক্ষিণ মেরুকে যুক্ত করে।']
+ };
+ const colors={equator:'#55e5e0',tropicCancer:'#ffcf68',tropicCapricorn:'#ffcf68',arctic:'#ffc0e0',antarctic:'#ffc0e0',northPole:'#ffffff',southPole:'#ffffff',prime:'#ff7f9d',date:'#c49bff'};
+ function project(lat,lon){
+  let p=lat*Math.PI/180,l=lon*Math.PI/180;
+  let x=Math.cos(p)*Math.sin(l),y=Math.sin(p),z=Math.cos(p)*Math.cos(l);
+  let xx=x*Math.cos(rotY)+z*Math.sin(rotY),zz=-x*Math.sin(rotY)+z*Math.cos(rotY);
+  let yy=y*Math.cos(rotX)-zz*Math.sin(rotX),z2=y*Math.sin(rotX)+zz*Math.cos(rotX);
+  return {x:C+R*xx,y:C-R*yy,z:z2};
+ }
+ function line(points,color,width=2,alpha=1,dash=[]){
+  ctx.beginPath();let started=false,prev=null;
+  for(const [lat,lon] of points){const p=project(lat,lon);if(p.z<0){started=false;prev=p;continue}
+   if(!started){ctx.moveTo(p.x,p.y);started=true}else ctx.lineTo(p.x,p.y);
+   prev=p;
+  }
+  ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+ }
+ function latitude(lat,color,width=2){let pts=[];for(let lon=-180;lon<=180;lon+=2)pts.push([lat,lon]);line(pts,color,width)}
+ function longitude(lon,color,width=2){let pts=[];for(let lat=-90;lat<=90;lat+=2)pts.push([lat,lon]);line(pts,color,width)}
+ // Approximate continent silhouettes, used as visual teaching aids rather than exact coastlines.
+ const continents=[
+ [[72,-160],[68,-135],[58,-125],[50,-128],[45,-123],[30,-115],[22,-105],[15,-95],[8,-82],[18,-78],[25,-80],[30,-87],[40,-74],[48,-60],[55,-58],[62,-72],[70,-85],[75,-110]],
+ [[12,-81],[8,-77],[-2,-80],[-10,-78],[-20,-70],[-30,-72],[-42,-73],[-55,-68],[-50,-55],[-35,-50],[-20,-45],[-5,-48],[5,-60]],
+ [[72,-10],[70,25],[60,45],[55,35],[48,40],[42,28],[35,32],[30,20],[15,15],[5,5],[-5,12],[-20,15],[-35,18],[-34,30],[-20,38],[-5,42],[10,50],[25,42],[35,35],[45,15],[55,5],[60,-10]],
+ [[70,40],[72,100],[60,150],[50,145],[42,130],[35,120],[20,110],[5,105],[-5,115],[-10,130],[0,145],[10,150],[25,140],[35,135],[45,150],[55,160],[65,170],[70,130],[65,90]],
+ [[-10,112],[-20,115],[-35,135],[-40,150],[-28,154],[-15,145],[-10,130]],
+ [[-12,48],[-18,45],[-25,43],[-27,48],[-18,50]],
+ [[82,-50],[75,-42],[60,-45],[58,-55],[68,-62],[78,-65]],
+ [[-70,-180],[-70,180]]
+ ];
+ function drawContinents(){
+  ctx.save();ctx.fillStyle='#43a77e';ctx.strokeStyle='#8de0ad';ctx.lineWidth=1.5;
+  for(let poly of continents){if(poly.length<3)continue;let started=false;ctx.beginPath();
+   for(let [lat,lon] of poly){if(typeof lon!=='number')continue;let p=project(lat,lon);if(p.z>0){if(!started){ctx.moveTo(p.x,p.y);started=true}else ctx.lineTo(p.x,p.y)}}
+   if(started){ctx.closePath();ctx.globalAlpha=.92;ctx.fill();ctx.globalAlpha=.8;ctx.stroke();}
+  }ctx.restore();
+ }
+ function draw(){
+  ctx.clearRect(0,0,W,H);
+  let glow=ctx.createRadialGradient(C-100,C-120,20,C,C,R+70);glow.addColorStop(0,'#2f9bc0');glow.addColorStop(.65,'#12618c');glow.addColorStop(1,'#062b50');
+  ctx.beginPath();ctx.arc(C,C,R,0,Math.PI*2);ctx.fillStyle=glow;ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(C,C,R,0,Math.PI*2);ctx.clip();
+  // soft ocean texture
+  for(let lat=-60;lat<=60;lat+=30)latitude(lat,'#8ac9e5',1,.10);
+  drawContinents();
+  if(selected.has('grid')||selected.has('zones')){
+   for(let lat=-75;lat<=75;lat+=15)latitude(lat,'#a8c8df',1,.35);
+   for(let lon=-180;lon<180;lon+=15)longitude(lon,selected.has('zones')?'#63d6d1':'#a8c8df',selected.has('zones')?1.5:1,selected.has('zones')?.55:.35);
+  }
+  const latlines={equator:0,tropicCancer:23.5,tropicCapricorn:-23.5,arctic:66.5,antarctic:-66.5};
+  for(const [k,v] of Object.entries(latlines))if(selected.has(k))latitude(v,colors[k],k==='equator'?5:3);
+  if(selected.has('northPole')){let p=project(90,0);ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill()}
+  if(selected.has('southPole')){let p=project(-90,0);ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill()}
+  if(selected.has('prime'))longitude(0,colors.prime,4);
+  if(selected.has('date'))longitude(180,colors.date,4,[7,5]);
+  if(selected.has('zones')){for(let lon=-180;lon<180;lon+=15)longitude(lon,'#73e5e2',1.4,.8)}
+  // axis
+  const n=project(90,0),s=project(-90,0);ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(s.x,s.y);ctx.strokeStyle='#d6efff88';ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+  ctx.beginPath();ctx.arc(C,C,R,0,Math.PI*2);ctx.strokeStyle='#7bd4f4';ctx.lineWidth=3;ctx.stroke();
+  // terminator-like sheen
+  let sh=ctx.createRadialGradient(C-120,C-140,30,C-40,C-20,R);sh.addColorStop(0,'#ffffff20');sh.addColorStop(1,'#ffffff00');ctx.beginPath();ctx.arc(C,C,R,0,Math.PI*2);ctx.fillStyle=sh;ctx.fill();
+ }
+ function animate(t){if(!drag&&spin>0){let dt=Math.min((t-last)/1000,.04)||0;rotY+=dt*spin*.18;}last=t;draw();requestAnimationFrame(animate)}
+ requestAnimationFrame(animate);
+ canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;rotY+=dx*.008;rotX=Math.max(-1.35,Math.min(1.35,rotX+dy*.008));lastX=e.clientX;lastY=e.clientY});
+ canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+ document.querySelectorAll('[data-line]').forEach(btn=>btn.addEventListener('click',()=>{
+  const key=btn.dataset.line;
+  if(selected.has(key)){selected.delete(key);btn.classList.remove('active')}
+  else{selected.add(key);btn.classList.add('active')}
+  const d=descriptions[key];if(d){document.getElementById('infoTitle').textContent=d[0];document.getElementById('infoText').textContent=d[1]}
+ }));
+ function setAll(on){selected.clear();document.querySelectorAll('[data-line]').forEach(b=>{let yes=on;b.classList.toggle('active',yes);if(yes)selected.add(b.dataset.line)});}
+ document.getElementById('allBtn').onclick=()=>{setAll(true);document.getElementById('infoTitle').textContent='All important lines';document.getElementById('infoText').textContent='সব গুরুত্বপূর্ণ অক্ষাংশ, দ্রাঘিমাংশ, গ্রিড ও ২৪টি আদর্শ সময় অঞ্চলের রেখা একসঙ্গে দেখানো হচ্ছে।'};
+ document.getElementById('clearBtn').onclick=()=>{setAll(false);document.getElementById('infoTitle').textContent='Highlights cleared';document.getElementById('infoText').textContent='এখন একটি রেখা নির্বাচন করে সেটি আলাদাভাবে ব্যাখ্যা করুন।'};
+ document.getElementById('speed').addEventListener('input',e=>{spin=+e.target.value;document.getElementById('speedVal').textContent=spin.toFixed(1)});
+})();
+</script>
+</body>
+</html>
